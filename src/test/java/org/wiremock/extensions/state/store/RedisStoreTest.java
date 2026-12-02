@@ -62,4 +62,40 @@ class RedisStoreTest {
         store.clear();
         assertThat(store.getAllKeys()).isEmpty();
     }
+
+    @Test
+    void defaultPrefixIsUsed() {
+        store.put("k", new Context("k"));
+        assertThat(jedis.exists("wiremock-state:k")).isTrue();
+    }
+
+    @Test
+    void configuredPrefixIsUsed() {
+        new RedisStore(jedis, 0, "instanceA").put("k", new Context("k"));
+        assertThat(jedis.exists("wiremock-state:instanceA:k")).isTrue();
+    }
+
+    @Test
+    void instancesAreSeparatedAndClearOnlyAffectsOwnPrefix() {
+        var a = new RedisStore(jedis, 0, "a");
+        var b = new RedisStore(jedis, 0, "b");
+        var ab = new RedisStore(jedis, 0, "ab");
+        a.put("k", new Context("k"));
+        b.put("k", new Context("k"));
+        ab.put("k", new Context("k"));
+        jedis.set("other:x", "1");
+
+        assertThat(a.getAllKeys()).containsExactly("k");
+        b.remove("k");
+        assertThat(a.get("k")).isPresent();
+        b.put("k", new Context("k"));
+
+        a.clear();
+
+        assertThat(a.getAllKeys()).isEmpty();
+        assertThat(b.get("k")).isPresent();
+        assertThat(ab.get("k")).isPresent();
+        assertThat(jedis.exists("other:x")).isTrue();
+        jedis.del("other:x");
+    }
 }

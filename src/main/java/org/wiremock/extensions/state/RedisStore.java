@@ -40,7 +40,7 @@ import java.util.stream.Stream;
  */
 public class RedisStore implements Store<String, Object> {
 
-    static final String KEY_PREFIX = "wiremock-state:";
+    static final String DEFAULT_KEY_PREFIX = "wiremock-state:";
     private static final int DEFAULT_EXPIRATION_SECONDS = 60 * 60;
     private static final ObjectInputFilter FILTER = ObjectInputFilter.Config.createFilter(
         "org.wiremock.extensions.state.internal.model.*;java.util.*;java.lang.*;!*"
@@ -48,15 +48,27 @@ public class RedisStore implements Store<String, Object> {
 
     private final JedisPooled jedis;
     private final long expirationSeconds;
+    private final String keyPrefix;
 
     public RedisStore(JedisPooled jedis, int expirationSeconds) {
+        this(jedis, expirationSeconds, null);
+    }
+
+    /**
+     * @param instancePrefix optional name separating this store from others in the same Redis; keys are stored as
+     *                       {@code wiremock-state:<instancePrefix>:<key>}. Must not contain Redis glob characters or ':'.
+     */
+    public RedisStore(JedisPooled jedis, int expirationSeconds, String instancePrefix) {
         this.jedis = jedis;
+        this.keyPrefix = instancePrefix == null || instancePrefix.isBlank()
+            ? DEFAULT_KEY_PREFIX
+            : DEFAULT_KEY_PREFIX + validatePrefix(instancePrefix.trim()) + ":";
         this.expirationSeconds = expirationSeconds > 0 ? expirationSeconds : DEFAULT_EXPIRATION_SECONDS;
     }
 
     @Override
     public Stream<String> getAllKeys() {
-        return scanKeys().stream().map(it -> it.substring(KEY_PREFIX.length()));
+        return scanKeys().stream().map(it -> it.substring(keyPrefix.length()));
     }
 
     @Override
@@ -85,7 +97,7 @@ public class RedisStore implements Store<String, Object> {
 
     private List<String> scanKeys() {
         var keys = new ArrayList<String>();
-        var params = new ScanParams().match(KEY_PREFIX + "*").count(500);
+        var params = new ScanParams().match(keyPrefix + "*").count(500);
         var cursor = ScanParams.SCAN_POINTER_START;
         do {
             ScanResult<String> result = jedis.scan(cursor, params);
@@ -95,8 +107,15 @@ public class RedisStore implements Store<String, Object> {
         return keys;
     }
 
-    private static String redisKey(String key) {
-        return KEY_PREFIX + key;
+    private String redisKey(String key) {
+        return keyPrefix + key;
+    }
+
+    private static String validatePrefix(String prefix) {
+        if (!prefix.matches("[A-Za-z0-9._-]+")) {
+            throw new IllegalArgumentException("Redis key prefix may only contain the characters [A-Za-z0-9._-]");
+        }
+        return prefix;
     }
 
     private static byte[] serialize(Object value) {

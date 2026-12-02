@@ -721,6 +721,7 @@ For the standalone jar, the store is selected via JVM system properties or envir
 |----------------------------------------------------|---------------------------------------------------|-----------------------------------------------------------------|
 | `wiremock.state.extension.store.type`              | `WIREMOCK_STATE_EXTENSION_STORE_TYPE`             | `CAFFEINE` (default, in-memory) or `REDIS` (shared, stateless)  |
 | `wiremock.state.extension.redis.url`               | `WIREMOCK_STATE_EXTENSION_REDIS_URL`              | e.g. `redis://user:password@host:6379/0` or `rediss://host:6380` |
+| `wiremock.state.extension.redis.key-prefix`        | `WIREMOCK_STATE_EXTENSION_REDIS_KEY_PREFIX`       | Optional instance name (`[A-Za-z0-9._-]`) isolating keys in a shared Redis; default: none (`wiremock-state:<key>`) |
 | `wiremock.state.extension.context.expiration.sec`  | `WIREMOCK_STATE_EXTENSION_CONTEXT_EXPIRATION_SEC` | Expiration in seconds (`0`/invalid = 60 minutes), both stores   |
 
 ```bash
@@ -732,7 +733,18 @@ With `REDIS`, all state is stored in Redis under keys prefixed with `wiremock-st
 (only types of this extension and basic `java.util` collections are accepted when reading). Invalid configuration fails at startup;
 passwords from the URL are never logged. Note that the per-request transaction handling still uses a JVM-local lock, so
 concurrent writes to the same context from different instances are not serialized.
-For programmatic use, `new RedisStore(new JedisPooled(uri), expirationSeconds)` can be passed to `StateExtension`.
+With a key prefix, keys are stored as `wiremock-state:<prefix>:<key>` and `clear` only removes keys of that prefix.
+To run several independent WireMock instances against one Redis, give each its own prefix; instances that should share
+state must use the same prefix. Do not mix an instance without prefix with prefixed ones, as the unprefixed store
+also sees keys below `wiremock-state:`.
+
+```bash
+docker run -e WIREMOCK_STATE_EXTENSION_STORE_TYPE=REDIS \\
+  -e WIREMOCK_STATE_EXTENSION_REDIS_URL=redis://redis:6379/0 \\
+  -e WIREMOCK_STATE_EXTENSION_REDIS_KEY_PREFIX=team-a ...
+```
+
+For programmatic use, `new RedisStore(new JedisPooled(uri), expirationSeconds, prefix)` can be passed to `StateExtension`.
 
 ## Match a request against a context
 
