@@ -8,6 +8,8 @@ import org.testcontainers.containers.GenericContainer;
 import org.testcontainers.junit.jupiter.Testcontainers;
 import org.testcontainers.utility.DockerImageName;
 import org.wiremock.extensions.state.RedisStore;
+import org.wiremock.extensions.state.internal.ContextManager;
+import org.wiremock.extensions.state.internal.TransactionManager;
 import org.wiremock.extensions.state.internal.model.Context;
 import redis.clients.jedis.JedisPooled;
 
@@ -97,5 +99,20 @@ class RedisStoreTest {
         assertThat(ab.get("k")).isPresent();
         assertThat(jedis.exists("other:x")).isTrue();
         jedis.del("other:x");
+    }
+
+    @Test
+    void clearViaContextManagerKeepsOtherPrefix() {
+        var a = new RedisStore(jedis, 0, "a");
+        var b = new RedisStore(jedis, 0, "b");
+        var contextManagerA = new ContextManager(a, new TransactionManager(a));
+        contextManagerA.createOrUpdateContextState("req", "ctx", java.util.Map.of("k", "v"));
+        b.put("keep", new Context("keep"));
+        assertThat(a.getAllKeys()).anyMatch(it -> it.startsWith("transaction:"));
+
+        contextManagerA.clearStore();
+
+        assertThat(a.getAllKeys()).isEmpty();
+        assertThat(b.get("keep")).isPresent();
     }
 }

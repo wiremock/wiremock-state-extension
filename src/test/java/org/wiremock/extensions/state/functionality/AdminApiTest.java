@@ -187,6 +187,14 @@ class AdminApiTest extends AbstractTestBase {
             .statusCode(HttpStatus.SC_NO_CONTENT);
     }
 
+    private ValidatableResponse clearCache() {
+        return given()
+            .accept(ContentType.JSON)
+            .delete(assertDoesNotThrow(() -> new URI(wm.getRuntimeInfo().getHttpBaseUrl() + "/__admin/state-extension/caches")))
+            .then()
+            .statusCode(HttpStatus.SC_NO_CONTENT);
+    }
+
     @BeforeEach
     void setup() {
         createPostStub();
@@ -311,5 +319,42 @@ class AdminApiTest extends AbstractTestBase {
             assertThat(getContexts()).isEmpty();
         }
 
+    }
+
+    @DisplayName("Clear cache")
+    @Nested
+    public class ClearCache {
+
+        @DisplayName("empty cache")
+        @Test
+        void test_empty_cache() {
+            clearCache();
+
+            assertThat(store.getAllKeys()).isEmpty();
+        }
+
+        @DisplayName("removes contexts and transactions")
+        @Test
+        void test_removes_everything() {
+            postAndAssertContextValue("context1", randomAlphabetic(5));
+            postAndAssertContextValue("context2", randomAlphabetic(5));
+            assertThat(store.getAllKeys()).anyMatch(it -> it.startsWith("transaction:"));
+
+            clearCache();
+
+            assertThat(getContexts()).isEmpty();
+            assertThat(store.getAllKeys()).isEmpty();
+        }
+
+        @DisplayName("delete all contexts keeps transactions")
+        @Test
+        void test_delete_contexts_unchanged() {
+            postAndAssertContextValue("context1", randomAlphabetic(5));
+
+            deleteAllContexts();
+
+            assertThat(getContexts()).isEmpty();
+            assertThat(store.getAllKeys()).anyMatch(it -> it.startsWith("transaction:"));
+        }
     }
 }

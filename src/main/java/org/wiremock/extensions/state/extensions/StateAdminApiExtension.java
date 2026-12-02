@@ -58,6 +58,7 @@ public class StateAdminApiExtension implements AdminApiExtension, StateExtension
         router.add(RequestMethod.GET, createPath("contexts/{context}"), getContext());
         router.add(RequestMethod.DELETE, createPath("contexts/{context}"), deleteContext());
         router.add(RequestMethod.DELETE, createPath("contexts"), deleteContexts());
+        router.add(RequestMethod.DELETE, createPath("caches"), clearCache());
 
     }
 
@@ -82,6 +83,13 @@ public class StateAdminApiExtension implements AdminApiExtension, StateExtension
     private AdminTask deleteContexts() {
         return (admin, serveEvent, pathParams) -> {
             contextManager.deleteAllContexts(UUID.randomUUID().toString());
+            return ResponseDefinition.noContent();
+        };
+    }
+
+    private AdminTask clearCache() {
+        return (admin, serveEvent, pathParams) -> {
+            contextManager.clearStore();
             return ResponseDefinition.noContent();
         };
     }
