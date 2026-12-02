@@ -18,22 +18,13 @@ package org.wiremock.extensions.state;
 /**
  * Factory to register all extensions for handling state for standalone service.
  * <p>
- * Uses {@link org.wiremock.extensions.state.CaffeineStore} as store.
+ * Uses the store selected by {@link StoreFactory}: {@link org.wiremock.extensions.state.CaffeineStore} (default) or {@link RedisStore}.
  *
- * @see CaffeineStore
+ * @see StoreFactory
  */
 public class StandaloneStateExtension extends StateExtension {
 
     public StandaloneStateExtension() {
-        super(new CaffeineStore(getExpiration()));
-    }
-
-    private static int getExpiration() {
-        var expiration = System.getenv("WIREMOCK_STATE_EXTENSION_CONTEXT_EXPIRATION_SEC");
-        try {
-            return Integer.parseInt(expiration);
-        } catch (NumberFormatException e) {
-            return 0;
-        }
+        super(StoreFactory.create());
     }
 }

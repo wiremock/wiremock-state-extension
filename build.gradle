@@ -14,6 +14,7 @@ group 'org.wiremock.extensions'
 project.ext {
     versions = [
             caffeine  : '3.2.4',
+            jedis     : '5.1.0',
             handlebars: '4.3.1',
             wiremock  : '3.13.2'
     ]
@@ -22,6 +23,7 @@ project.ext {
 dependencies {
     compileOnly("org.wiremock:wiremock:${versions.wiremock}")
     implementation("com.github.ben-manes.caffeine:caffeine:${versions.caffeine}")
+    implementation("redis.clients:jedis:${versions.jedis}")
     implementation("com.github.jknack:handlebars-helpers:${versions.handlebars}") {
         exclude group: 'org.mozilla', module: 'rhino'
     }
@@ -36,6 +38,7 @@ java {
 shadowJar {
     relocate "com.github.ben-manes.caffeine", 'wiremock.com.github.ben-manes.caffeine'
     relocate "com.github.jknack", 'wiremock.com.github.jknack'
+    relocate "redis.clients", 'wiremock.redis.clients'
 }
 
 test {

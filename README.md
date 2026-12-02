@@ -712,6 +712,28 @@ var store = new CaffeineStore(expiration);
 `WIREMOCK_STATE_EXTENSION_CONTEXT_EXPIRATION_SEC` (expiration in seconds).
 This variable or the mechanism is subject to change without further notice as soon as there is a generic way to configure extensions in WireMock.
 
+### Selecting the store (standalone / docker)
+
+For the standalone jar, the store is selected via JVM system properties or environment variables
+(system properties take precedence):
+
+| System property                                    | Environment variable                              | Description                                                     |
+|----------------------------------------------------|---------------------------------------------------|-----------------------------------------------------------------|
+| `wiremock.state.extension.store.type`              | `WIREMOCK_STATE_EXTENSION_STORE_TYPE`             | `CAFFEINE` (default, in-memory) or `REDIS` (shared, stateless)  |
+| `wiremock.state.extension.redis.url`               | `WIREMOCK_STATE_EXTENSION_REDIS_URL`              | e.g. `redis://user:password@host:6379/0` or `rediss://host:6380` |
+| `wiremock.state.extension.context.expiration.sec`  | `WIREMOCK_STATE_EXTENSION_CONTEXT_EXPIRATION_SEC` | Expiration in seconds (`0`/invalid = 60 minutes), both stores   |
+
+```bash
+docker run -e WIREMOCK_STATE_EXTENSION_STORE_TYPE=REDIS \
+  -e WIREMOCK_STATE_EXTENSION_REDIS_URL=redis://redis:6379/0 ...
+```
+
+With `REDIS`, all state is stored in Redis under keys prefixed with `wiremock-state:`; values are Java-serialized
+(only types of this extension and basic `java.util` collections are accepted when reading). Invalid configuration fails at startup;
+passwords from the URL are never logged. Note that the per-request transaction handling still uses a JVM-local lock, so
+concurrent writes to the same context from different instances are not serialized.
+For programmatic use, `new RedisStore(new JedisPooled(uri), expirationSeconds)` can be passed to `StateExtension`.
+
 ## Match a request against a context
 
 To have a WireMock stub only apply when there's actually a matching context, you can use the `StateRequestMatcher` . This helps to model different
