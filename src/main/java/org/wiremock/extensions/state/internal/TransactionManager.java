@@ -53,6 +53,7 @@ public class TransactionManager {
         synchronized (store) {
             @SuppressWarnings("unchecked") var requestTransactions = store.get(transactionKey).map(it -> (Map<String, Transaction>) it).orElse(new HashMap<>());
             requestTransactions.remove(contextName);
+            store.put(transactionKey, requestTransactions);
         }
     }
 
