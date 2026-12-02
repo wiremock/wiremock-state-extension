@@ -118,6 +118,16 @@ public class ContextManager {
             });
     }
 
+    /**
+     * Removes everything this extension keeps in the store, including transactions.
+     */
+    public void clearStore() {
+        synchronized (store) {
+            store.clear();
+        }
+        logger().info("allContexts", "store cleared");
+    }
+
     public void createOrUpdateContextState(String requestId, String contextName, Map<String, String> properties) {
         transactionManager.withTransaction(requestId, contextName, (transaction) -> {
             var contextKey = createContextKey(contextName);
