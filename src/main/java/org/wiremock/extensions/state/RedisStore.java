@@ -33,6 +33,8 @@ import java.util.List;
 import java.util.Optional;
 import java.util.stream.Stream;
 
+import static com.github.tomakehurst.wiremock.common.LocalNotifier.notifier;
+
 /**
  * Redis based {@link Store}, allowing multiple WireMock instances to share their state.
  * <p>
@@ -89,6 +91,7 @@ public class RedisStore implements Store<String, Object> {
 
     @Override
     public void clear() {
+        notifier().info(String.format("Clearing Redis cache for key prefix '%s'", keyPrefix));
         var keys = scanKeys();
         if (!keys.isEmpty()) {
             jedis.del(keys.toArray(new String[0]));

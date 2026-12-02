@@ -17,7 +17,6 @@ Adds support to transport state across different stubs.
 
 ## Feature summary
 
-- Store a state for a context
     - overwrite states
     - append new states a state list
 - Delete a state
@@ -1301,9 +1300,9 @@ The extension provides an admin API endpoint to retrieve the current state of th
 | `/__admin/state-extension/contexts/{context}` | GET    | Retrieve internal structure of a context. Returns `404` if the context does not exist.  | `GET http://localhost:8080/__admin/state-extension/contexts/myContext`    |
 | `/__admin/state-extension/contexts`           | DELETE | Deletes all contexts. Always returns `204`.                                             | `DELETE http://localhost:8080/__admin/state-extension/contexts`           |
 | `/__admin/state-extension/contexts/{context}` | DELETE | Deletes a single context. Always returns `204`.                                         | `DELETE http://localhost:8080/__admin/state-extension/contexts/myContext` |
-| `/__admin/state-extension/cache`              | DELETE | Clears the whole store (contexts and transactions). Always returns `204`.               | `DELETE http://localhost:8080/__admin/state-extension/cache`              |
+| `/__admin/state-extension/caches`              | DELETE | Clears the whole store (contexts and transactions). Always returns `204`.               | `DELETE http://localhost:8080/__admin/state-extension/caches`              |
 
-`DELETE /contexts` only removes the contexts, whereas `DELETE /cache` also removes all other data this extension keeps
+`DELETE /contexts` only removes the contexts, whereas `DELETE /caches` also removes all other data this extension keeps
 in the store (e.g. transactions). With the Redis store, only keys of the configured key prefix (`wiremock-state:<prefix>:`)
 are removed; data of other instances or other Redis keys stay untouched.
 
