@@ -8,3 +8,34 @@ updates:
     open-pull-requests-limit: 10
     assignees:
       - "dirkbolte"
+    groups:
+      minor-and-patch:
+        patterns:
+            '*'
+        update-types:
+          - 'minor'
+          - 'patch'
+    ignore:
+      - dependency-name: '*'
+        update-types:
+          - 'version-update:semver-major'
+
+  - package-ecosystem: npm
+    directory: "/demo/wiremock_state_extension_demo"
+    schedule:
+      interval: daily
+      time: "01:00"
+    open-pull-requests-limit: 10
+    assignees:
+      - "dirkbolte"
+    groups:
+      minor-and-patch:
+        patterns:
+            '*'
+        update-types:
+          - 'minor'
+          - 'patch'
+    ignore:
+      - dependency-name: '*'
+        update-types:
+          - 'version-update:semver-major'
