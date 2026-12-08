@@ -732,6 +732,8 @@ With `REDIS`, all state is stored in Redis under keys prefixed with `wiremock-st
 (only types of this extension and basic `java.util` collections are accepted when reading). Invalid configuration fails at startup;
 passwords from the URL are never logged. Note that the per-request transaction handling still uses a JVM-local lock, so
 concurrent writes to the same context from different instances are not serialized.
+The standalone Redis connection pool validates connections when they are borrowed, discarding connections that fail
+validation. This adds a Redis `PING` round-trip per borrow and cannot prevent a connection from failing after validation.
 With a key prefix, keys are stored as `wiremock-state:<prefix>:<key>` and `clear` only removes keys of that prefix.
 To run several independent WireMock instances against one Redis, give each its own prefix; instances that should share
 state must use the same prefix. Do not mix an instance without prefix with prefixed ones, as the unprefixed store
@@ -744,6 +746,7 @@ docker run -e WIREMOCK_STATE_EXTENSION_STORE_TYPE=REDIS \\
 ```
 
 For programmatic use, `new RedisStore(new JedisPooled(uri), expirationSeconds, prefix)` can be passed to `StateExtension`.
+The supplied `JedisPooled` retains its own configuration; configure `testOnBorrow` on that pool if validation is desired.
 
 ## Match a request against a context
 

@@ -16,6 +16,8 @@
 package org.wiremock.extensions.state;
 
 import com.github.tomakehurst.wiremock.store.Store;
+import org.apache.commons.pool2.impl.GenericObjectPoolConfig;
+import redis.clients.jedis.Connection;
 import redis.clients.jedis.JedisPooled;
 
 import java.net.URI;
@@ -82,7 +84,9 @@ public class StoreFactory {
         }
         notifier().info(String.format("Using RedisStore with host=%s, port=%d, keyPrefix=%s, expirationSeconds=%d",
             uri.getHost(), uri.getPort(), prefix == null ? "(none)" : prefix, expiration));
-        return new RedisStore(new JedisPooled(uri), expiration, prefix);
+        var poolConfig = new GenericObjectPoolConfig<Connection>();
+        poolConfig.setTestOnBorrow(true);
+        return new RedisStore(new JedisPooled(poolConfig, uri), expiration, prefix);
     }
 
     private static String read(String property, Function<String, String> properties, Function<String, String> env) {
