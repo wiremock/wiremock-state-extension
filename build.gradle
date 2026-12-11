@@ -15,7 +15,7 @@ project.ext {
     versions = [
             caffeine  : '3.3.1',
             jedis     : '5.1.0',
-            handlebars: '4.3.1',
+            handlebars: '4.6.0',
             wiremock  : '3.13.2'
     ]
 }
