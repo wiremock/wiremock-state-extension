@@ -16,7 +16,7 @@ project.ext {
             caffeine  : '3.3.1',
             jedis     : '5.1.0',
             handlebars: '4.3.1',
-            wiremock  : '3.13.2'
+            wiremock  : '3.13.3'
     ]
 }
 
